@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DISC Profile Assessment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --d-color: #C62828;
+    --i-color: #F9A825;
+    --s-color: #2E7D32;
+    --c-color: #1565C0;
+    --d-light: #FFEBEE;
+    --i-light: #FFF8E1;
+    --s-light: #E8F5E9;
+    --c-light: #E3F2FD;
+    --d-mid: #EF5350;
+    --i-mid: #FFCA28;
+    --s-mid: #66BB6A;
+    --c-mid: #42A5F5;
+    --bg: #FAF7F2;
+    --text: #2C2520;
+    --text-light: #8A7E74;
+    --card-bg: #FFFFFF;
+    --border: #E8E2DA;
+    --shadow: 0 2px 20px rgba(44,37,32,0.06);
+    --shadow-lg: 0 8px 40px rgba(44,37,32,0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s ease;
+  }
+
+  .header-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 24px;
+  }
+
+  .header-badge .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--d-color);
+    animation: pulse 2s infinite;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(40px, 7vw, 64px);
+    font-weight: 400;
+    line-height: 1.05;
+    margin-bottom: 16px;
+    letter-spacing: -0.02em;
+  }
+
+  .header h1 span {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--d-color), var(--i-color), var(--s-color), var(--c-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header p {
+    font-size: 16px;
+    color: var(--text-light);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* DISC Legend */
+  .disc-legend {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 48px;
+    animation: fadeUp 0.8s ease 0.1s backwards;
+  }
+
+  .legend-item {
+    text-align: center;
+    padding: 16px 8px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: var(--card-bg);
+    transition: all 0.3s ease;
+  }
+
+  .legend-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .legend-item .letter {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    font-weight: 400;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .legend-item .label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-light);
+  }
+
+  .legend-item.d .letter { color: var(--d-color); }
+  .legend-item.i .letter { color: var(--i-color); }
+  .legend-item.s .letter { color: var(--s-color); }
+  .legend-item.c .letter { color: var(--c-color); }
+
+  .legend-item.d:hover { background: var(--d-light); border-color: var(--d-mid); }
+  .legend-item.i:hover { background: var(--i-light); border-color: var(--i-mid); }
+  .legend-item.s:hover { background: var(--s-light); border-color: var(--s-mid); }
+  .legend-item.c:hover { background: var(--c-light); border-color: var(--c-mid); }
+
+  /* Progress */
+  .progress-container {
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease 0.2s backwards;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-light);
+  }
+
+  .progress-count {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--d-color), var(--i-color), var(--s-color), var(--c-color));
+    background-size: 300% 100%;
+    animation: gradientShift 4s ease infinite;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+  }
+
+  /* Question Card */
+  .question-card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .question-number {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 12px;
+  }
+
+  .question-text {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    line-height: 1.4;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+
+  .question-instruction {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 28px;
+  }
+
+  /* Options */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    background: transparent;
+    cursor: pointer;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    border-radius: 14px;
+  }
+
+  .option-btn:hover {
+    border-color: #C0B8AE;
+    transform: translateX(4px);
+  }
+
+  .option-btn .option-marker {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 13px;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+    border: 1.5px solid var(--border);
+    color: var(--text-light);
+    background: var(--bg);
+  }
+
+  .option-btn:hover .option-marker {
+    border-color: var(--text-light);
+    color: var(--text);
+  }
+
+  .option-btn[data-type="d"]:hover { border-color: var(--d-mid); background: var(--d-light); }
+  .option-btn[data-type="d"]:hover .option-marker { background: var(--d-color); color: white; border-color: var(--d-color); }
+  .option-btn[data-type="i"]:hover { border-color: var(--i-mid); background: var(--i-light); }
+  .option-btn[data-type="i"]:hover .option-marker { background: var(--i-color); color: white; border-color: var(--i-color); }
+  .option-btn[data-type="s"]:hover { border-color: var(--s-mid); background: var(--s-light); }
+  .option-btn[data-type="s"]:hover .option-marker { background: var(--s-color); color: white; border-color: var(--s-color); }
+  .option-btn[data-type="c"]:hover { border-color: var(--c-mid); background: var(--c-light); }
+  .option-btn[data-type="c"]:hover .option-marker { background: var(--c-color); color: white; border-color: var(--c-color); }
+
+  .option-btn.selected[data-type="d"] { border-color: var(--d-color); background: var(--d-light); }
+  .option-btn.selected[data-type="d"] .option-marker { background: var(--d-color); color: white; border-color: var(--d-color); }
+  .option-btn.selected[data-type="i"] { border-color: var(--i-color); background: var(--i-light); }
+  .option-btn.selected[data-type="i"] .option-marker { background: var(--i-color); color: white; border-color: var(--i-color); }
+  .option-btn.selected[data-type="s"] { border-color: var(--s-color); background: var(--s-light); }
+  .option-btn.selected[data-type="s"] .option-marker { background: var(--s-color); color: white; border-color: var(--s-color); }
+  .option-btn.selected[data-type="c"] { border-color: var(--c-color); background: var(--c-light); }
+  .option-btn.selected[data-type="c"] .option-marker { background: var(--c-color); color: white; border-color: var(--c-color); }
+
+  /* Navigation */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .nav-btn {
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+  }
+
+  .nav-btn:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+  }
+
+  .nav-btn.primary {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  .nav-btn.primary:hover {
+    background: #1a1512;
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Results */
+  .results-section {
+    display: none;
+    animation: fadeUp 0.8s ease;
+  }
+
+  .results-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .results-header h2 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 5vw, 48px);
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+
+  .results-header p {
+    color: var(--text-light);
+    font-size: 15px;
+  }
+
+  /* Radar Chart */
+  .chart-container {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .radar-chart {
+    width: 320px;
+    height: 320px;
+  }
+
+  /* Score Bars */
+  .scores-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .score-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: all 0.3s ease;
+    cursor: default;
+  }
+
+  .score-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .score-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .score-card-label {
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .score-card-pct {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+  }
+
+  .score-bar-bg {
+    height: 8px;
+    border-radius: 100px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    width: 0%;
+  }
+
+  .score-card .desc {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  .score-card.d .score-card-label { color: var(--d-color); }
+  .score-card.d .score-card-pct { color: var(--d-color); }
+  .score-card.d .score-bar-bg { background: var(--d-light); }
+  .score-card.d .score-bar-fill { background: var(--d-color); }
+
+  .score-card.i .score-card-label { color: var(--i-color); }
+  .score-card.i .score-card-pct { color: var(--i-color); }
+  .score-card.i .score-bar-bg { background: var(--i-light); }
+  .score-card.i .score-bar-fill { background: var(--i-color); }
+
+  .score-card.s .score-card-label { color: var(--s-color); }
+  .score-card.s .score-card-pct { color: var(--s-color); }
+  .score-card.s .score-bar-bg { background: var(--s-light); }
+  .score-card.s .score-bar-fill { background: var(--s-color); }
+
+  .score-card.c .score-card-label { color: var(--c-color); }
+  .score-card.c .score-card-pct { color: var(--c-color); }
+  .score-card.c .score-bar-bg { background: var(--c-light); }
+  .score-card.c .score-bar-fill { background: var(--c-color); }
+
+  /* Profile Summary */
+  .profile-summary {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 40px;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+
+  .profile-summary h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    font-weight: 400;
+    margin-bottom: 6px;
+  }
+
+  .profile-type {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .profile-summary p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-light);
+  }
+
+  .profile-summary .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .trait-tag {
+    padding: 6px 14px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  /* Restart */
+  .restart-btn {
+    display: block;
+    width: 100%;
+    padding: 18px;
+    border-radius: 16px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    color: var(--text);
+    transition: all 0.25s ease;
+  }
+
+  .restart-btn:hover {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  @keyframes scoreReveal {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .score-card { animation: scoreReveal 0.6s ease backwards; }
+  .score-card:nth-child(1) { animation-delay: 0.1s; }
+  .score-card:nth-child(2) { animation-delay: 0.2s; }
+  .score-card:nth-child(3) { animation-delay: 0.3s; }
+  .score-card:nth-child(4) { animation-delay: 0.4s; }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 24px 16px 60px; }
+    .question-card { padding: 28px 20px; }
+    .disc-legend { grid-template-columns: repeat(2, 1fr); }
+    .scores-grid { grid-template-columns: 1fr; }
+    .chart-container { padding: 24px; }
+    .radar-chart { width: 260px; height: 260px; }
+    .profile-summary { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="header-badge"><span class="dot"></span> Personality Assessment</div>
+    <h1>Discover Your<br><span>DISC Profile</span></h1>
+    <p>Answer 12 questions to uncover your unique behavioral style and understand how you lead, communicate, and collaborate.</p>
+  </div>
+
+  <!-- DISC Legend -->
+  <div class="disc-legend">
+    <div class="legend-item d"><span class="letter">D</span><span class="label">Dominance</span></div>
+    <div class="legend-item i"><span class="letter">I</span><span class="label">Influence</span></div>
+    <div class="legend-item s"><span class="letter">S</span><span class="label">Steadiness</span></div>
+    <div class="legend-item c"><span class="letter">C</span><span class="label">Conscientiousness</span></div>
+  </div>
+
+  <!-- Quiz Section -->
+  <div id="quiz-section">
+    <div class="progress-container">
+      <div class="progress-header">
+        <span class="progress-label">Progress</span>
+        <span class="progress-count" id="progress-text">0 / 12</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="question-area"></div>
+
+    <div class="nav-buttons">
+      <button class="nav-btn" id="prev-btn" onclick="prevQuestion()" disabled>← Back</button>
+      <button class="nav-btn primary" id="next-btn" onclick="nextQuestion()" disabled>Continue →</button>
+    </div>
+  </div>
+
+  <!-- Results Section -->
+  <div class="results-section" id="results-section">
+    <div class="results-header">
+      <h2>Your DISC Profile</h2>
+      <p>Here's a breakdown of your behavioral preferences</p>
+    </div>
+
+    <div class="chart-container">
+      <svg class="radar-chart" id="radar-chart" viewBox="0 0 320 320"></svg>
+    </div>
+
+    <div class="scores-grid" id="scores-grid"></div>
+
+    <div class="profile-summary" id="profile-summary"></div>
+
+    <button class="restart-btn" onclick="restart()">↻ Take the Assessment Again</button>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    text: "When facing a challenge at work, you tend to...",
+    instruction: "Choose the response that feels most natural to you",
+    options: [
+      { text: "Take charge and push for quick results", type: "d" },
+      { text: "Rally the team and brainstorm together", type: "i" },
+      { text: "Carefully plan a step-by-step approach", type: "s" },
+      { text: "Research thoroughly before acting", type: "c" }
+    ]
+  },
+  {
+    text: "In group conversations, people would describe you as...",
+    instruction: "Pick the description that fits you best",
+    options: [
+      { text: "Direct and to the point", type: "d" },
+      { text: "Enthusiastic and engaging", type: "i" },
+      { text: "Patient and a good listener", type: "s" },
+      { text: "Thoughtful and precise", type: "c" }
+    ]
+  },
+  {
+    text: "When making an important decision, your priority is...",
+    instruction: "What matters most to you?",
+    options: [
+      { text: "Getting results as fast as possible", type: "d" },
+      { text: "Keeping everyone excited and on board", type: "i" },
+      { text: "Ensuring stability and harmony", type: "s" },
+      { text: "Having all the facts and data", type: "c" }
+    ]
+  },
+  {
+    text: "Your ideal work environment is...",
+    instruction: "Choose the setting where you thrive",
+    options: [
+      { text: "Fast-paced with big challenges to conquer", type: "d" },
+      { text: "Collaborative, social, and energetic", type: "i" },
+      { text: "Calm, predictable, and supportive", type: "s" },
+      { text: "Structured, organized, with clear standards", type: "c" }
+    ]
+  },
+  {
+    text: "When conflict arises, you're most likely to...",
+    instruction: "How do you naturally respond?",
+    options: [
+      { text: "Address it head-on and seek resolution", type: "d" },
+      { text: "Use humor and charm to ease tensions", type: "i" },
+      { text: "Mediate and seek compromise", type: "s" },
+      { text: "Analyze the root cause objectively", type: "c" }
+    ]
+  },
+  {
+    text: "What motivates you the most?",
+    instruction: "Pick your strongest driver",
+    options: [
+      { text: "Winning and achieving ambitious goals", type: "d" },
+      { text: "Recognition and positive relationships", type: "i" },
+      { text: "Security and being valued by the team", type: "s" },
+      { text: "Mastery and delivering quality work", type: "c" }
+    ]
+  },
+  {
+    text: "Under stress, you tend to become more...",
+    instruction: "How does pressure affect you?",
+    options: [
+      { text: "Demanding and impatient", type: "d" },
+      { text: "Scattered and overly optimistic", type: "i" },
+      { text: "Indecisive and overly accommodating", type: "s" },
+      { text: "Critical and withdrawn", type: "c" }
+    ]
+  },
+  {
+    text: "When leading a project, your style leans toward...",
+    instruction: "Pick your leadership instinct",
+    options: [
+      { text: "Setting bold direction and expecting results", type: "d" },
+      { text: "Inspiring the team with vision and energy", type: "i" },
+      { text: "Building consensus and supporting each member", type: "s" },
+      { text: "Creating detailed plans and ensuring quality", type: "c" }
+    ]
+  },
+  {
+    text: "You feel most accomplished when...",
+    instruction: "What gives you satisfaction?",
+    options: [
+      { text: "You overcome a significant obstacle", type: "d" },
+      { text: "Others are enthusiastic about your ideas", type: "i" },
+      { text: "Your team is harmonious and productive", type: "s" },
+      { text: "Your work meets the highest standards", type: "c" }
+    ]
+  },
+  {
+    text: "In a meeting with new people, you typically...",
+    instruction: "What's your first instinct?",
+    options: [
+      { text: "Take control and set the agenda", type: "d" },
+      { text: "Introduce yourself and start networking", type: "i" },
+      { text: "Observe quietly before contributing", type: "s" },
+      { text: "Ask detailed questions about the topic", type: "c" }
+    ]
+  },
+  {
+    text: "Your biggest frustration at work is...",
+    instruction: "What bothers you the most?",
+    options: [
+      { text: "Slow processes and lack of progress", type: "d" },
+      { text: "Being ignored or working in isolation", type: "i" },
+      { text: "Constant change and unpredictability", type: "s" },
+      { text: "Carelessness and lack of attention to detail", type: "c" }
+    ]
+  },
+  {
+    text: "When receiving feedback, you prefer it to be...",
+    instruction: "How do you like your feedback?",
+    options: [
+      { text: "Brief, direct, and bottom-line focused", type: "d" },
+      { text: "Positive, encouraging, and personal", type: "i" },
+      { text: "Gentle, private, and constructive", type: "s" },
+      { text: "Specific, data-backed, and detailed", type: "c" }
+    ]
+  }
+];
+
+let currentQuestion = 0;
+let answers = new Array(questions.length).fill(null);
+
+function renderQuestion() {
+  const q = questions[currentQuestion];
+  const area = document.getElementById('question-area');
+
+  // Shuffle options display order but keep data-type
+  const shuffled = [...q.options].sort(() => Math.random() - 0.5);
+  const markers = ['A', 'B', 'C', 'D'];
+
+  area.innerHTML = `
+    <div class="question-card" style="animation: fadeUp 0.4s ease">
+      <div class="question-number">Question ${currentQuestion + 1} of ${questions.length}</div>
+      <div class="question-text">${q.text}</div>
+      <div class="question-instruction">${q.instruction}</div>
+      <div class="options-grid">
+        ${shuffled.map((opt, i) => `
+          <button class="option-btn ${answers[currentQuestion] === opt.type ? 'selected' : ''}"
+                  data-type="${opt.type}"
+                  onclick="selectOption('${opt.type}', this)">
+            <span class="option-marker">${markers[i]}</span>
+            <span>${opt.text}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  // Update progress
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progress-text').textContent = `${answered} / ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${(answered / questions.length) * 100}%`;
+
+  // Update nav
+  document.getElementById('prev-btn').disabled = currentQuestion === 0;
+  const isLast = currentQuestion === questions.length - 1;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.disabled = answers[currentQuestion] === null;
+  nextBtn.textContent = isLast ? 'See Results →' : 'Continue →';
+}
+
+function selectOption(type, el) {
+  answers[currentQuestion] = type;
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('next-btn').disabled = false;
+
+  // Update progress
+  const answered = answers.filter(a => a !== null).length;
+  document.getElementById('progress-text').textContent = `${answered} / ${questions.length}`;
+  document.getElementById('progress-fill').style.width = `${(answered / questions.length) * 100}%`;
+
+  // Auto-advance after a short delay
+  setTimeout(() => {
+    if (currentQuestion < questions.length - 1) {
+      nextQuestion();
+    }
+  }, 400);
+}
+
+function nextQuestion() {
+  if (answers[currentQuestion] === null) return;
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    renderQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    showResults();
+  }
+}
+
+function prevQuestion() {
+  if (currentQuestion > 0) {
+    currentQuestion--;
+    renderQuestion();
+  }
+}
+
+function calculateScores() {
+  const counts = { d: 0, i: 0, s: 0, c: 0 };
+  answers.forEach(a => { if (a) counts[a]++; });
+  const total = questions.length;
+  return {
+    d: Math.round((counts.d / total) * 100),
+    i: Math.round((counts.i / total) * 100),
+    s: Math.round((counts.s / total) * 100),
+    c: Math.round((counts.c / total) * 100)
+  };
+}
+
+function drawRadar(scores) {
+  const svg = document.getElementById('radar-chart');
+  const cx = 160, cy = 160, maxR = 120;
+  const labels = [
+    { key: 'd', label: 'D', angle: -90, color: 'var(--d-color)' },
+    { key: 'i', label: 'I', angle: 0, color: 'var(--i-color)' },
+    { key: 's', label: 'S', angle: 90, color: 'var(--s-color)' },
+    { key: 'c', label: 'C', angle: 180, color: 'var(--c-color)' }
+  ];
+
+  let html = '';
+
+  // Grid rings
+  [25, 50, 75, 100].forEach(pct => {
+    const r = (pct / 100) * maxR;
+    const points = labels.map(l => {
+      const rad = (l.angle * Math.PI) / 180;
+      return `${cx + r * Math.cos(rad)},${cy + r * Math.sin(rad)}`;
+    }).join(' ');
+    html += `<polygon points="${points}" fill="none" stroke="#E8E2DA" stroke-width="1" opacity="0.6"/>`;
+  });
+
+  // Axis lines
+  labels.forEach(l => {
+    const rad = (l.angle * Math.PI) / 180;
+    const x2 = cx + maxR * Math.cos(rad);
+    const y2 = cy + maxR * Math.sin(rad);
+    html += `<line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}" stroke="#E8E2DA" stroke-width="1" opacity="0.4"/>`;
+  });
+
+  // Data polygon
+  const dataPoints = labels.map(l => {
+    const val = Math.max(scores[l.key], 5);
+    const r = (val / 100) * maxR;
+    const rad = (l.angle * Math.PI) / 180;
+    return `${cx + r * Math.cos(rad)},${cy + r * Math.sin(rad)}`;
+  }).join(' ');
+
+  html += `<polygon points="${dataPoints}" fill="rgba(44,37,32,0.08)" stroke="var(--text)" stroke-width="2.5" stroke-linejoin="round">
+    <animate attributeName="points" from="${labels.map(() => `${cx},${cy}`).join(' ')}" to="${dataPoints}" dur="0.8s" fill="freeze" calcMode="spline" keySplines="0.34 1.56 0.64 1"/>
+  </polygon>`;
+
+  // Data points & labels
+  labels.forEach(l => {
+    const val = Math.max(scores[l.key], 5);
+    const r = (val / 100) * maxR;
+    const rad = (l.angle * Math.PI) / 180;
+    const x = cx + r * Math.cos(rad);
+    const y = cy + r * Math.sin(rad);
+
+    html += `<circle cx="${x}" cy="${y}" r="5" fill="${l.color}" stroke="white" stroke-width="2">
+      <animate attributeName="r" from="0" to="5" dur="0.6s" fill="freeze" begin="0.5s"/>
+    </circle>`;
+
+    // Label
+    const lx = cx + (maxR + 24) * Math.cos(rad);
+    const ly = cy + (maxR + 24) * Math.sin(rad);
+    html += `<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="central"
+              font-family="DM Serif Display, serif" font-size="22" fill="${l.color}">${l.label}</text>`;
+  });
+
+  svg.innerHTML = html;
+}
+
+function getProfileInfo(scores) {
+  const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const primary = sorted[0][0];
+  const secondary = sorted[1][0];
+
+  const profiles = {
+    d: {
+      name: "Dominant Driver",
+      desc: "You're a natural leader who thrives on challenge and competition. You're decisive, direct, and results-oriented. You value efficiency and aren't afraid to take risks to achieve ambitious goals. At your best, you inspire others with your confidence and determination.",
+      traits: ["Decisive", "Competitive", "Direct", "Results-Oriented", "Bold", "Independent"],
+      color: "var(--d-color)", bg: "var(--d-light)"
+    },
+    i: {
+      name: "Inspiring Influencer",
+      desc: "You're a charismatic communicator who energizes everyone around you. You're optimistic, creative, and relationship-focused. You excel at motivating others and generating enthusiasm. At your best, you bring people together and make work feel exciting.",
+      traits: ["Enthusiastic", "Persuasive", "Optimistic", "Creative", "Social", "Inspiring"],
+      color: "var(--i-color)", bg: "var(--i-light)"
+    },
+    s: {
+      name: "Steady Supporter",
+      desc: "You're a reliable team player who creates harmony and stability. You're patient, empathetic, and consistent. You value trust and loyalty, and you're the person everyone turns to for support. At your best, you build the foundation that helps teams thrive.",
+      traits: ["Patient", "Reliable", "Empathetic", "Loyal", "Cooperative", "Calm"],
+      color: "var(--s-color)", bg: "var(--s-light)"
+    },
+    c: {
+      name: "Conscientious Analyst",
+      desc: "You're a detail-oriented thinker who values precision and quality. You're systematic, careful, and thorough. You set high standards and excel at complex problem-solving. At your best, you ensure excellence through meticulous planning and analysis.",
+      traits: ["Analytical", "Precise", "Systematic", "Quality-Focused", "Thorough", "Disciplined"],
+      color: "var(--c-color)", bg: "var(--c-light)"
+    }
+  };
+
+  const typeLabels = { d: "Dominance", i: "Influence", s: "Steadiness", c: "Conscientiousness" };
+
+  return {
+    primary: profiles[primary],
+    primaryKey: primary,
+    secondary: profiles[secondary],
+    secondaryKey: secondary,
+    blend: `${typeLabels[primary]}-${typeLabels[secondary]} Blend`
+  };
+}
+
+function showResults() {
+  document.getElementById('quiz-section').style.display = 'none';
+  document.querySelector('.disc-legend').style.display = 'none';
+  const results = document.getElementById('results-section');
+  results.style.display = 'block';
+
+  const scores = calculateScores();
+  drawRadar(scores);
+
+  // Score cards
+  const grid = document.getElementById('scores-grid');
+  const info = [
+    { key: 'd', cls: 'd', label: 'Dominance', short: 'Direct, results-oriented, firm, strong-willed, forceful' },
+    { key: 'i', cls: 'i', label: 'Influence', short: 'Outgoing, enthusiastic, optimistic, collaborative, lively' },
+    { key: 's', cls: 's', label: 'Steadiness', short: 'Even-tempered, accommodating, patient, humble, tactful' },
+    { key: 'c', cls: 'c', label: 'Conscientiousness', short: 'Analytical, reserved, precise, private, systematic' }
+  ];
+
+  grid.innerHTML = info.map(i => `
+    <div class="score-card ${i.cls}">
+      <div class="score-card-header">
+        <span class="score-card-label">${i.label}</span>
+        <span class="score-card-pct">${scores[i.key]}%</span>
+      </div>
+      <div class="score-bar-bg"><div class="score-bar-fill" id="bar-${i.key}"></div></div>
+      <div class="desc">${i.short}</div>
+    </div>
+  `).join('');
+
+  // Animate bars
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      info.forEach(i => {
+        document.getElementById(`bar-${i.key}`).style.width = `${scores[i.key]}%`;
+      });
+    }, 100);
+  });
+
+  // Profile summary
+  const profile = getProfileInfo(scores);
+  const summary = document.getElementById('profile-summary');
+  summary.innerHTML = `
+    <span class="profile-type" style="background:${profile.primary.bg};color:${profile.primary.color}">${profile.blend}</span>
+    <h3>You're a ${profile.primary.name}</h3>
+    <p>${profile.primary.desc}</p>
+    <div class="traits">
+      ${profile.primary.traits.map(t => `<span class="trait-tag">${t}</span>`).join('')}
+    </div>
+  `;
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function restart() {
+  currentQuestion = 0;
+  answers = new Array(questions.length).fill(null);
+  document.getElementById('quiz-section').style.display = 'block';
+  document.querySelector('.disc-legend').style.display = 'grid';
+  document.getElementById('results-section').style.display = 'none';
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Initialize
+renderQuestion();
+</script>
+
+</body>
+</html>
